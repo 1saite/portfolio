@@ -89,6 +89,7 @@
 }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
 /* ===== 3D КУБ ===== */
 .hero-cube {
@@ -228,7 +229,14 @@
   .burger { display: none; background: none; border: none; font-size: 24px; cursor: pointer; color: #111; }
 
   /* ========== HERO ========== */
-  .hero { padding: 140px 0 130px; background: linear-gradient(135deg, #fff 0%, #fff5f0 30%, #ffe4d9 100%); position: relative; overflow: hidden; }
+  .hero {
+  padding: 140px 0 130px;
+  background: linear-gradient(135deg, #fff 0%, #fff5f0 30%, #ffe4d9 100%);
+  position: relative;
+  overflow: hidden;
+  background-attachment: fixed;
+  background-size: cover;
+}
   .hero::before { content: ''; position: absolute; top: -200px; right: -200px; width: 700px; height: 700px; background: radial-gradient(circle, rgba(255,87,34,0.15), transparent 65%); border-radius: 50%; animation: float1 12s ease-in-out infinite; }
   .hero::after { content: ''; position: absolute; bottom: -300px; left: -150px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(255,87,34,0.1), transparent 65%); border-radius: 50%; animation: float2 15s ease-in-out infinite; }
   @keyframes float1 { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-40px, 60px); } }
@@ -355,6 +363,43 @@
     .section-sub { font-size: 16px; }
   }
   @media (max-width: 420px) { .section-title { font-size: 28px; } }
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: #ff5722; }
+}
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: #ff5722; }
+}
+
+@media (max-width: 768px) {
+  #typewriter {
+    white-space: normal;
+    border-right: none;
+    animation: none;
+  }
+}
+/* ===== КУРСОР ДЛЯ ПЕЧАТИ ===== */
+.cursor {
+  color: #ff5722;
+  font-weight: 300;
+  animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  .cursor { display: none; }
+}
 </style>
 </head>
 <body>
@@ -941,6 +986,11 @@
 .logo:hover {
   text-shadow: 0 0 20px rgba(255,87,34,0.4);
 }
+@media (max-width: 768px) {
+  .hero {
+    background-attachment: scroll;
+  }
+}
 </style>
 </head>
 <body>
@@ -979,7 +1029,7 @@
   </div>
 </div>
       <div class="hero-badge reveal">Свободны для 2 проектов</div>
-<h1 class="reveal" data-delay="1">Сайты и тексты, <br>которые приносят <em>заявки</em></h1>
+<h1 class="reveal" data-delay="1" id="typewriter">Сайты и тексты, <br>которые приносят <em>заявки</em><span class="cursor">|</span></h1>
 <p class="reveal" data-delay="2">Runkelov Studio — делаем лендинги под ключ для локального бизнеса. От текста до готового сайта. Красноярск и удалённо по России.</p>
       <div class="hero-buttons reveal" data-delay="3">
         <a href="#contact" class="btn-primary">Обсудить проект</a>
@@ -992,15 +1042,15 @@
       </div>
       <div class="hero-trust reveal" data-delay="4">
         <div>
-          <div class="trust-num">6<em>+</em></div>
+          <div class="trust-num"><span class="count" data-count="6">0</span><em>+</em></div>
           <div class="trust-label">готовых сайтов<br>в портфолио</div>
         </div>
         <div>
-          <div class="trust-num">5<em> дней</em></div>
+         <div class="trust-num"><span class="count" data-count="5">0</span><em> дней</em></div>
           <div class="trust-label">средний срок<br>сдачи лендинга</div>
         </div>
         <div>
-          <div class="trust-num">100<em>%</em></div>
+         <div class="trust-num"><span class="count" data-count="100">0</span><em>%</em></div>
           <div class="trust-label">под ключ —<br>без посредников</div>
         </div>
       </div>
@@ -1863,5 +1913,74 @@
   </div>
 </div>
 <!-- /COOKIE BANNER -->
-</body>
+<script>
+/* ===== СЧЁТЧИК ЦИФР ===== */
+document.addEventListener('DOMContentLoaded', function() {
+  const counters = document.querySelectorAll('.count');
+
+  const animate = (counter) => {
+    const target = +counter.getAttribute('data-count');
+    const duration = 2500; // 2.5 секунды — медленно и заметно
+    const startTime = performance.now();
+
+    const update = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Плавное замедление в конце (ease-out)
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(eased * target);
+      
+      counter.innerText = current;
+
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      } else {
+        counter.innerText = target; // финальное значение
+      }
+    };
+
+    requestAnimationFrame(update);
+  };
+
+  // Наблюдатель: запускает анимацию, когда блок появляется на экране
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animate(entry.target);
+        observer.unobserve(entry.target); // отключаем после запуска
+      }
+    });
+  }, { 
+    threshold: 0.3, // срабатывает, когда видно 30% элемента
+    rootMargin: '0px 0px -50px 0px' // срабатывает чуть раньше, при скролле
+  });
+
+  counters.forEach(counter => observer.observe(counter));
+});
+</script>
+</body><script>
+/* ===== ПЕЧАТАЮЩИЙСЯ ЗАГОЛОВОК ===== */
+(function() {
+  const h1 = document.getElementById('typewriter');
+  if (!h1) return;
+
+  const originalHTML = 'Сайты и тексты, <br>которые приносят <em>заявки</em>';
+  const cursor = '<span class="cursor">|</span>';
+
+  h1.innerHTML = '';
+
+  let i = 0;
+  const type = () => {
+    if (i < originalHTML.length) {
+      h1.innerHTML = originalHTML.slice(0, i) + cursor;
+      i++;
+      setTimeout(type, 40);
+    } else {
+      h1.innerHTML = originalHTML + cursor;
+    }
+  };
+
+  setTimeout(type, 1000);
+})();
+</script>
 </html>
