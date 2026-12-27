@@ -401,10 +401,40 @@
   .cursor { display: none; }
 }
 </style>
+
 </head>
 <body>
-
 <style>
+/* ===== НОВОГОДНЯЯ ЁЛКА ===== */
+.xmas-tree {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  width: 110px;
+  height: 165px;
+  z-index: 1;
+  animation: treeFloat 4s ease-in-out infinite;
+  pointer-events: none;
+  filter: drop-shadow(0 0 25px rgba(76,175,80,0.5));
+}
+.xmas-tree svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes treeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (max-width: 768px) {
+  .xmas-tree {
+    width: 90px;
+    height: 135px;
+    right: 16px;
+    bottom: 20px;
+  }
+}
 /* ===== СОЧНОСТЬ ===== */
 
 /* Свечение логотипа */
@@ -997,7 +1027,7 @@
 
 <header>
   <div class="container nav">
-   <a href="#" class="logo">
+  <a href="#" class="logo">
   <span class="logo-mark">RS</span>
   Runkelov Studio
 </a>
@@ -1018,6 +1048,9 @@
 <section class="hero">
   <div class="container">
     <div class="hero-inner">
+<div class="xmas-tree">
+  <img src="tree.png" alt="Ёлка" style="width:100%; height:100%; object-fit:contain;">
+</div>
 <div class="hero-cube">
   <div class="cube">
     <div class="cube-face cube-front">RS</div>
@@ -1957,6 +1990,59 @@ document.addEventListener('DOMContentLoaded', function() {
 
   counters.forEach(counter => observer.observe(counter));
 });
+</script>
+<!-- СНЕГ -->
+<canvas id="snowCanvas" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1;"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('snowCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  const snowflakes = [];
+  const count = 80; // количество снежинок
+
+  for (let i = 0; i < count; i++) {
+    snowflakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2 + 1,
+      speedY: Math.random() * 1.5 + 0.5,
+      speedX: Math.random() * 1 - 0.5,
+      opacity: Math.random() * 0.5 + 0.3
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    snowflakes.forEach(f => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${f.opacity})`;
+      ctx.fill();
+
+      f.y += f.speedY;
+      f.x += f.speedX;
+
+      if (f.y > height) {
+        f.y = -10;
+        f.x = Math.random() * width;
+      }
+      if (f.x > width) f.x = 0;
+      if (f.x < 0) f.x = width;
+    });
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+})();
 </script>
 </body><script>
 /* ===== ПЕЧАТАЮЩИЙСЯ ЗАГОЛОВОК ===== */
